@@ -54,3 +54,31 @@ supabase db push --remote --include-seed     # also run seed.sql (example data; 
 `--remote` is required: without it, `db push` (CLI v3+) targets the local stack.
 
 Also enable **Anonymous sign-ins** on the hosted project (Dashboard → Authentication → Sign In / Providers). Players sign in anonymously.
+
+## Local Supabase setup (first time)
+
+### Prerequisites
+- Docker Desktop (must be running)
+- Supabase CLI: `scoop install supabase` (Windows) or `brew install supabase/tap/supabase` (macOS)
+- Node.js (for the app)
+
+### Start the local database
+```bash
+supabase start      # first run downloads images and takes a few minutes
+supabase db reset   # applies all migrations in supabase/migrations and runs seed.sql
+```
+`supabase start` prints the local API URL, anon key and Studio URL (http://localhost:54323).
+
+### Environment variables
+Copy `.env.example` to `.env.local` and fill in the local URL and anon key from `supabase status`. Never commit `.env` files.
+
+### Making schema changes
+- Never edit tables in the hosted dashboard. Every change goes through a migration.
+- Create one with `supabase migration new <name>`, or after changing things in local Studio run `supabase db diff -f <name>`.
+- Check that it works with `supabase db reset`, then commit the migration file.
+- Only maintainers push to production (`supabase link` then `supabase db push`).
+
+### Troubleshooting
+- `ECONNREFUSED 127.0.0.1:54322`: Docker isn't running, or you haven't run `supabase start`.
+- Image "not found" errors: delete `supabase/.temp/` and run `supabase start` again.
+- Stop everything with `supabase stop`.
